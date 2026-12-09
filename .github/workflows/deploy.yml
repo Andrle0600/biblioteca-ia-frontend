@@ -1,0 +1,33 @@
+name: Deploy Angular to AWS S3
+
+on:
+  push:
+    branches:
+      - main # Cambia a 'master' si la rama principal de este repo se llama así
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar y Compilar Angular
+        run: |
+          npm ci
+          npx ng build --configuration production
+
+      - name: Configurar credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+
+      - name: Desplegar a S3
+        run: aws s3 sync dist/biblioteca-ia-frontend/browser/ s3://proyecto-ate-frontend-2026-010429757104-us-east-2-an --delete
