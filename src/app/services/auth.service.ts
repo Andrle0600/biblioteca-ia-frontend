@@ -4,36 +4,38 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, map, Observable, tap, throwError } from 'rxjs';
 import { UsuariosService } from './usuarios.service';
-import { MockAuthService } from './mock-auth.service';
+import { API_BASE_URL } from './api-config';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = 'https://api.utpbiblio.dpdns.org/api/auth/login';
+  private apiUrl = `${API_BASE_URL}/auth/login`;
   public userSubject = new BehaviorSubject<any>(this.getUsuario());
   public user$ = this.userSubject.asObservable();
 
   constructor(
     private http: HttpClient,
     private router: Router,
-    private usuarioService: UsuariosService,
-    private mockAuth: MockAuthService
-  ) { }
+    private usuarioService: UsuariosService
+  ) {
+    const token = this.getToken();
+    if (token && token.split('.').length !== 3) {
+      this.storage?.removeItem('token');
+      this.storage?.removeItem('usuario');
+      this.userSubject.next(null);
+    }
+  }
 
   login(username: string, password: string): Observable<void> {
-    const loginSource$ = this.mockAuth.enabled
-      ? this.mockAuth.login(username, password)
-      : this.http.post<any>(this.apiUrl, { username, password });
-
-    return loginSource$.pipe(
+    return this.http.post<any>(this.apiUrl, { username, password }).pipe(
       tap(response => {
         const token = response.token;
         const user = response.user ?? response;
 
         if (token) {
-          localStorage.setItem('token', token);
+          this.storage?.setItem('token', token);
         }
 
-        localStorage.setItem('usuario', JSON.stringify(user));
+        this.storage?.setItem('usuario', JSON.stringify(user));
         this.userSubject.next(user);
 
         // 🔥 Redirección según rol
@@ -53,17 +55,31 @@ export class AuthService {
 
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return this.storage?.getItem('token') ?? null;
   }
 
   getUsuario(): any {
-    const usuario = localStorage.getItem('usuario');
-    return usuario ? JSON.parse(usuario) : null;
+    const usuario = this.storage?.getItem('usuario');
+    try {
+      return usuario ? JSON.parse(usuario) : null;
+    } catch {
+      this.storage?.removeItem('usuario');
+      this.storage?.removeItem('token');
+      return null;
+    }
+  }
+
+  private get storage(): Storage | null {
+    try {
+      return typeof window === 'undefined' ? null : window.localStorage;
+    } catch {
+      return null;
+    }
   }
 
   logout(): void {
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('token');
+    this.storage?.removeItem('usuario');
+    this.storage?.removeItem('token');
     this.userSubject.next(null);
     this.router.navigate(['/']);
   }
@@ -99,20 +115,18 @@ export class AuthService {
         ...usuarioActual,
         reservas: [...(usuarioActual.reservas || []), nuevaReserva]
       };
-      localStorage.setItem('usuario', JSON.stringify(usuarioActualizado));
+      this.storage?.setItem('usuario', JSON.stringify(usuarioActualizado));
       this.userSubject.next(usuarioActualizado);
     }
   }
 
   actualizarUsuarioDesdeBackend(): void {
-    if (this.mockAuth.enabled) return;
-
     const usuario = this.getUsuario();
     if (!usuario?.id) return;
 
     this.usuarioService.getUsuario(usuario.id).subscribe({
       next: (usuarioActualizado) => {
-        localStorage.setItem('usuario', JSON.stringify(usuarioActualizado));
+        this.storage?.setItem('usuario', JSON.stringify(usuarioActualizado));
         this.userSubject.next(usuarioActualizado);
       },
       error: (err) => {

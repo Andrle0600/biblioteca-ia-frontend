@@ -1,17 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import * as pdfMake from 'pdfmake/build/pdfmake';
-import * as pdfFontsModule from 'pdfmake/build/vfs_fonts';
 import { ReservasService } from './reservas.service';
 import { Reserva } from '@app/models/reserva.model';
-
-// Configurar fuentes virtuales para que pdfmake funcione en el navegador
-const pdfFonts: any = pdfFontsModule;
-const fontsVfs = pdfFonts.vfs || pdfFonts.default?.vfs || pdfFonts.pdfMake?.vfs || pdfFonts.default;
-if (typeof pdfMake.addVirtualFileSystem === 'function') {
-  pdfMake.addVirtualFileSystem(fontsVfs);
-}
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +15,10 @@ export class GestionAtrasosReporteService {
   ) {}
 
   public async generarReporte(): Promise<void> {
+    const [{ default: pdfMake }, { default: fontsVfs }] = await Promise.all([
+      import('pdfmake/build/pdfmake'),
+      import('pdfmake/build/vfs_fonts'),
+    ]);
     // 1. Llamar al endpoint /api/reservas/pendientes mediante el service existente
     const reservasPendientes = await firstValueFrom(this.reservasService.getReservasPendientes());
     

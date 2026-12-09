@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map, switchMap, throwError } from 'rxjs';
+import { API_BASE_URL } from './api-config';
 import { Libro } from '@app/models/libro.model';
 import { Ejemplar } from '@app/models/ejemplar.model';
 
@@ -8,8 +9,7 @@ import { Ejemplar } from '@app/models/ejemplar.model';
   providedIn: 'root'
 })
 export class LibrosService {
-  private apiUrl = 'https://api.utpbiblio.dpdns.org/api/libros';
-  private apiUrlAlt = 'https://api.utpbiblio.dpdns.org/api';
+  private apiUrl = `${API_BASE_URL}/libros`;
 
   constructor(private http: HttpClient) { }
 
@@ -50,7 +50,17 @@ export class LibrosService {
   }
 
   getDetallePorSlug(slug: string): Observable<{ libro: any; ejemplaresDisponibles: any[] }> {
-    return this.http.get<{ libro: any; ejemplaresDisponibles: any[] }>(`${this.apiUrlAlt}/detalle/${slug}`);
+    return this.getLibros().pipe(
+      switchMap(libros => {
+        const libro = libros.find(libro => libro.slug === slug);
+        if (libro?.id == null) {
+          return throwError(() => new Error('Libro no encontrado'));
+        }
+        return this.getEjemplaresDisponibles(libro.id).pipe(
+          map(ejemplaresDisponibles => ({ libro, ejemplaresDisponibles }))
+        );
+      })
+    );
   }
 
   getLibrosFiltrados(titulo: string, editorial: string, genero: string, orden: string): Observable<Libro[]> {

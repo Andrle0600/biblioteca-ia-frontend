@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
@@ -14,6 +15,8 @@ declare var bootstrap: any;
   imports: [RouterModule, ReactiveFormsModule, CommonModule]
 })
 export class PrincipalNavbarComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   usuarioAutenticado = false;
   esAdmin = false;
   loginForm!: FormGroup;
@@ -23,7 +26,15 @@ export class PrincipalNavbarComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) {
+    afterNextRender(() => {
+      this.authService.user$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.usuarioAutenticado = this.authService.isAuthenticated();
+        this.esAdmin = this.authService.canAccessDashboard();
+        this.changeDetector.markForCheck();
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
@@ -31,13 +42,7 @@ export class PrincipalNavbarComponent implements OnInit {
       password: ['', Validators.required]
     });
 
-    this.usuarioAutenticado = this.authService.isAuthenticated();
-    this.esAdmin = this.authService.canAccessDashboard();
-    // Suscribirse a cambios de autenticación
-    this.authService.user$.subscribe(user => {
-      this.usuarioAutenticado = !!user;
-      this.esAdmin = this.authService.canAccessDashboard();
-    });
+
   }
 
   onLogin(): void {

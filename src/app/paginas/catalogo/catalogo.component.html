@@ -79,7 +79,7 @@
             <div class="card h-100 position-relative">
                 <!-- Contenedor de la imagen con la etiqueta "No disponible" -->
                 <div class="position-relative">
-                    <img [src]="libro.imagenUrl" class="card-img-top libro-img" [alt]="libro.titulo">
+                    <app-portada [libro]="libro" class="card-img-top libro-img" />
 
                     <!-- Texto "No disponible" encima de la imagen -->
                     <div *ngIf="libro.disponibles === 0"
@@ -136,7 +136,7 @@
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <img [src]="libro.imagenUrl" class="card-img-top libro-img" [alt]="libro.titulo">
+                                    <app-portada [libro]="libro" class="card-img-top libro-img" />
                                 </div>
                                 <div class="col-md-6">
                                     <h5>{{ libro.titulo }}</h5>

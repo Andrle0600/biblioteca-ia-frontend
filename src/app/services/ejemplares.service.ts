@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Ejemplar, EstadoEjemplar, Ubicacion } from '@app/models/ejemplar.model';
@@ -7,8 +8,8 @@ import { Ejemplar, EstadoEjemplar, Ubicacion } from '@app/models/ejemplar.model'
   providedIn: 'root'
 })
 export class EjemplaresService {
-  private apiUrl = 'https://api.utpbiblio.dpdns.org/api/ejemplares';
-  private ubicacionesUrl = 'https://api.utpbiblio.dpdns.org/api/ubicaciones';
+  private apiUrl = `${API_BASE_URL}/ejemplares`;
+  private ubicacionesUrl = `${API_BASE_URL}/ubicaciones`;
 
   constructor(private http: HttpClient) { }
 

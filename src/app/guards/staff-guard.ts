@@ -1,6 +1,6 @@
 // staff.guard.ts
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { CanActivate, CanActivateChild, Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { AuthService } from '@app/services/auth.service';
 
 /**
@@ -8,7 +8,7 @@ import { AuthService } from '@app/services/auth.service';
  * (Administrador y Bibliotecario).
  */
 @Injectable({ providedIn: 'root' })
-export class StaffGuard implements CanActivate {
+export class StaffGuard implements CanActivate, CanActivateChild {
   constructor(private auth: AuthService, private router: Router) { }
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
@@ -16,5 +16,9 @@ export class StaffGuard implements CanActivate {
       return true;
     }
     return this.router.createUrlTree(['/']);
+  }
+
+  canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+    return this.canActivate(route, state);
   }
 }
