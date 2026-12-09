@@ -19,7 +19,7 @@ jobs:
 
       - name: Instalar y Compilar Angular
         run: |
-          npm ci
+          npm install
           npx ng build --configuration production
 
       - name: Configurar credenciales de AWS
