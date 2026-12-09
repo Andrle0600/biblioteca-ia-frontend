@@ -1,3 +1,4 @@
+import { PortadaComponent } from '@app/shared/portada/portada.component';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-detalle',
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, PortadaComponent],
   templateUrl: './detalle.component.html',
   styleUrl: './detalle.component.scss'
 })

@@ -1,5 +1,6 @@
 // src/app/services/usuarios.service.ts
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Usuario } from '@app/models/usuario.model';
@@ -8,7 +9,7 @@ import { Usuario } from '@app/models/usuario.model';
   providedIn: 'root'
 })
 export class UsuariosService {
-  private apiUrl = 'https://api.utpbiblio.dpdns.org/api/usuarios';
+  private apiUrl = `${API_BASE_URL}/usuarios`;
 
   constructor(private http: HttpClient) {}
 

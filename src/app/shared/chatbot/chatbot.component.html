@@ -1,0 +1,87 @@
+@if (abierto()) {
+  <section class="chat-panel" id="panel-chatbot" role="dialog" aria-modal="false"
+    aria-labelledby="titulo-chatbot" (keydown.escape)="cerrar()">
+    <header class="chat-header">
+      <div class="chat-avatar" aria-hidden="true"><i class="bi bi-chat-heart"></i></div>
+      <div class="chat-title">
+        <h2 id="titulo-chatbot">BiblioAI</h2>
+        <p>Tu asistente de lectura</p>
+      </div>
+      <button type="button" class="chat-close" aria-label="Cerrar chat" (click)="cerrar()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    @if (!usuarioId() || requiereLogin()) {
+      <div class="chat-welcome">
+        <i class="bi bi-book-half welcome-icon" aria-hidden="true"></i>
+        <h3>Encuentra tu próxima lectura</h3>
+        <p>{{ requiereLogin() ? 'Tu sesión venció. Inicia sesión de nuevo para continuar.' :
+          'Inicia sesión para recibir recomendaciones y consultar tu conversación.' }}</p>
+        <button type="button" class="btn btn-primary rounded-pill" (click)="iniciarSesion()">Iniciar sesión</button>
+      </div>
+    } @else {
+      <div class="chat-messages" #listaMensajes role="log" aria-live="polite" aria-relevant="additions">
+        @if (cargandoHistorial()) {
+          <p class="chat-status" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando conversación…</p>
+        } @else if (mensajes().length === 0 && !errorHistorial()) {
+          <div class="chat-empty">
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            <h3>¿Qué te gustaría leer?</h3>
+            <p>Cuéntame qué temas, autores o géneros te interesan.</p>
+          </div>
+        }
+        @if (errorHistorial()) {
+          <div class="chat-error" role="alert">
+            {{ errorHistorial() }}
+            <button type="button" class="btn btn-link btn-sm" (click)="cargarHistorial()">Reintentar historial</button>
+          </div>
+        }
+        @for (mensaje of mensajes(); track mensaje.id) {
+          <article class="chat-message" [class.chat-user]="mensaje.rol === 'usuario'">
+            <span class="message-author">{{ mensaje.rol === 'usuario' ? 'Tú' : 'BiblioAI' }}</span>
+            <p>{{ mensaje.contenido }}</p>
+            @if (mensaje.libros?.length) {
+              <ul class="chat-books" aria-label="Libros recomendados">
+                @for (libro of mensaje.libros; track libro.id) {
+                  <li>
+                    <strong>{{ libro.titulo }}</strong>
+                    <span>{{ libro.autor }}</span>
+                    <a [routerLink]="['/catalogo']" [queryParams]="{ titulo: libro.titulo }" (click)="cerrar()">
+                      Ver en el catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+        @if (enviando()) {
+          <p class="chat-status" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> BiblioAI está respondiendo…</p>
+        }
+        @if (errorEnvio()) { <div class="chat-error" role="alert">{{ errorEnvio() }}</div> }
+      </div>
+
+      <form class="chat-composer" (ngSubmit)="enviar()">
+        <label class="visually-hidden" for="mensaje-chatbot">Tu mensaje</label>
+        <div class="composer-row">
+          <textarea id="mensaje-chatbot" #entradaMensaje name="mensaje" rows="2" maxlength="2000"
+            placeholder="Escribe qué te gustaría leer…" [ngModel]="borrador()"
+            (ngModelChange)="borrador.set($event)" (keydown.enter)="alPulsarEnter($event)"
+            [disabled]="enviando() || cargandoHistorial()"></textarea>
+          <button type="submit" class="chat-send" aria-label="Enviar mensaje"
+            [disabled]="!borrador().trim() || enviando() || cargandoHistorial()">
+            <i class="bi bi-send-fill" aria-hidden="true"></i>
+          </button>
+        </div>
+        <small>Enter para enviar · Mayús + Enter para escribir otra línea.</small>
+      </form>
+    }
+  </section>
+}
+<button type="button" class="chat-toggle" #botonChat aria-controls="panel-chatbot"
+  [attr.aria-expanded]="abierto()" [attr.aria-label]="abierto() ? 'Cerrar asistente de lectura' : 'Abrir asistente de lectura'"
+  (click)="alternar()">
+  <i class="bi" [class.bi-chat-dots-fill]="!abierto()" [class.bi-x-lg]="abierto()" aria-hidden="true"></i>
+  <span>BiblioAI</span>
+</button>

@@ -10,7 +10,7 @@
       <!-- Columna de imagen y datos -->
       <div class="col-md-4 text-center mb-4 mb-md-0" *ngIf="libro">
         <div class="position-relative d-inline-block">
-          <img [src]="libro.imagenUrl" [alt]="libro.titulo" class="book-image mb-3" />
+          <app-portada [libro]="libro" class="book-image mb-3" />
 
           <!-- Superposición si no hay ejemplares -->
           <div *ngIf="contarDisponibles() === 0" class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-75

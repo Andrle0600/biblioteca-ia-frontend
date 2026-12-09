@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { API_BASE_URL } from '@app/services/api-config';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -10,7 +11,7 @@ import { ToastService } from '@app/services/toast.service';
   selector: 'app-registrar',
   templateUrl: './registrar.component.html',
   styleUrl: './registrar.component.scss',
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, HttpClientModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule],
 })
 export class RegistrarComponent {
   registroForm: FormGroup;
@@ -46,7 +47,7 @@ export class RegistrarComponent {
       return;
     }
 
-    this.http.post('https://api.utpbiblio.dpdns.org/api/auth/registrar', this.registroForm.value, { responseType: 'text' })
+    this.http.post(`${API_BASE_URL}/auth/registrar`, this.registroForm.value, { responseType: 'text' })
       .subscribe({
         next: () => {
           this.toastService.success('¡Registro exitoso! Ya puede iniciar sesión.');

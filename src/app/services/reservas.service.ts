@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { API_BASE_URL } from './api-config';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Reserva, EstadoReserva } from '@app/models/reserva.model';
@@ -9,7 +10,7 @@ import { Ejemplar } from '@app/models/ejemplar.model';
 })
 export class ReservasService {
 
-  private apiUrl = 'https://api.utpbiblio.dpdns.org/api/reservas';
+  private apiUrl = `${API_BASE_URL}/reservas`;
 
   constructor(private http: HttpClient) { }
 

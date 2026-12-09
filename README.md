@@ -57,3 +57,17 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Backend local
+
+El frontend utiliza la API real en `http://localhost:8080/api`. La URL está centralizada en `src/app/services/api-config.ts`. Inicia el backend y luego ejecuta `npm start` para abrir `http://localhost:4200`. No se utilizan datos ni autenticación simulados.
+
+## Portadas y asistente de lectura
+
+Las portadas del catálogo y del detalle usan primero `imagenUrl` del backend. Las rutas relativas se resuelven contra su servidor. Si no hay imagen o no carga, se consulta la portada pública por ISBN en Open Library; si esa edición no tiene portada, se busca la misma obra y autor y se identifica como portada de referencia. Si ninguna fuente responde, se muestra «Portada no disponible». No se modifican los registros de la base de datos.
+
+Fuente de portadas: [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers).
+
+El botón flotante **BiblioAI** abre el chatbot. Requiere iniciar sesión y usa el JWT de la sesión para leer `GET /api/chat/historial` y enviar `POST /api/chat/mensaje`. Las respuestas y sugerencias provienen del backend; los libros sugeridos enlazan al catálogo. La conversación se limpia de la interfaz cuando se cambia de usuario o se cierra sesión.
+
+Para la prueba manual: configura una `GEMINI_API_KEY` válida en el backend y genera los embeddings del catálogo mediante `POST /api/chat/embeddings/regenerar` como ADMIN. Luego inicia sesión, pulsa BiblioAI y envía un mensaje. Gemini genera tanto los embeddings como las respuestas; la clave permanece en el backend. Los errores de conexión, de sesión y del proveedor se muestran en la interfaz.

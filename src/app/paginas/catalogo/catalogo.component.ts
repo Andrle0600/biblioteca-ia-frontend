@@ -1,19 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { PortadaComponent } from '@app/shared/portada/portada.component';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { LibrosService } from '@app/services/libros.service';
-import { HttpClientModule } from '@angular/common/http';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 declare var bootstrap: any;
 import { Libro } from '@app/models/libro.model';
 
 @Component({
   selector: 'app-catalogo',
-  imports: [CommonModule, ReactiveFormsModule, HttpClientModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PortadaComponent],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.scss'
 })
 export class CatalogoComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   libros: any[] = [];
   editoriales: string[] = [];
   generos: string[] = [];
@@ -32,14 +34,12 @@ export class CatalogoComponent implements OnInit {
 
     this.cargarFiltros();
 
-    // Leer query param 'titulo' proveniente de la búsqueda en la página principal
-    const tituloParam = this.route.snapshot.queryParamMap.get('titulo');
-    if (tituloParam && tituloParam.trim().length > 0) {
-      this.filtroForm.patchValue({ titulo: tituloParam.trim() });
-      this.filtrar();
-    } else {
-      this.cargarLibros();
-    }
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const titulo = (params.get('titulo') || '').trim();
+      this.filtroForm.patchValue({ titulo, editorial: '', genero: '', orden: 'asc' });
+      if (titulo) this.filtrar();
+      else this.cargarLibros();
+    });
   }
 
   cargarFiltros(): void {
