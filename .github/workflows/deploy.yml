@@ -3,7 +3,7 @@ name: Deploy Angular to AWS S3
 on:
   push:
     branches:
-      - main # Cambia a 'master' si la rama principal de este repo se llama así
+      - main # Cambia a 'master' si tu rama principal se llama así
 
 jobs:
   deploy:
@@ -21,6 +21,7 @@ jobs:
         run: |
           npm install
           npx ng build --configuration production
+          cp dist/biblioteca-ia-frontend/browser/index.csr.html dist/biblioteca-ia-frontend/browser/index.html
 
       - name: Configurar credenciales de AWS
         uses: aws-actions/configure-aws-credentials@v4
