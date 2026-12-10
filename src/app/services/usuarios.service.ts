@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { API_BASE_URL } from './api-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Usuario } from '@app/models/usuario.model';
+import { AptitudReserva, Usuario } from '@app/models/usuario.model';
 
 @Injectable({
   providedIn: 'root'
@@ -33,5 +33,19 @@ export class UsuariosService {
     return this.http.get<Usuario[]>(`${this.apiUrl}/buscar`, {
       params: { q: termino }
     });
+  }
+
+  getLectores(q = ''): Observable<Usuario[]> {
+    return this.http.get<Usuario[]>(`${this.apiUrl}/lectores`, {
+      params: { q }
+    });
+  }
+
+  buscarPorDni(dni: string): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/dni/${encodeURIComponent(dni)}`);
+  }
+
+  esAptoParaReserva(id: number): Observable<AptitudReserva> {
+    return this.http.get<AptitudReserva>(`${this.apiUrl}/${id}/apto-reserva`);
   }
 }

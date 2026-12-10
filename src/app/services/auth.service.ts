@@ -5,10 +5,12 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, map, Observable, tap, throwError } from 'rxjs';
 import { UsuariosService } from './usuarios.service';
 import { API_BASE_URL } from './api-config';
+import { AuthResponse, LoginRequest, RegisterRequest } from '@app/models/auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = `${API_BASE_URL}/auth/login`;
+  private authUrl = `${API_BASE_URL}/auth`;
+  private apiUrl = `${this.authUrl}/login`;
   public userSubject = new BehaviorSubject<any>(this.getUsuario());
   public user$ = this.userSubject.asObservable();
 
@@ -25,8 +27,16 @@ export class AuthService {
     }
   }
 
+  autenticar(credenciales: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(this.apiUrl, credenciales);
+  }
+
+  registrar(datos: RegisterRequest): Observable<string> {
+    return this.http.post(`${this.authUrl}/registrar`, datos, { responseType: 'text' });
+  }
+
   login(username: string, password: string): Observable<void> {
-    return this.http.post<any>(this.apiUrl, { username, password }).pipe(
+    return this.autenticar({ username, password }).pipe(
       tap(response => {
         const token = response.token;
         const user = response.user ?? response;
@@ -71,7 +81,8 @@ export class AuthService {
 
   private get storage(): Storage | null {
     try {
-      return typeof window === 'undefined' ? null : window.localStorage;
+      const storage = typeof window === 'undefined' ? null : window.localStorage;
+      return storage && typeof storage.getItem === 'function' ? storage : null;
     } catch {
       return null;
     }

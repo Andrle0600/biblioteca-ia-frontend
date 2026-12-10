@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, switchMap, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { Libro } from '@app/models/libro.model';
+import { Libro, LibroRequest } from '@app/models/libro.model';
 import { Ejemplar } from '@app/models/ejemplar.model';
 
 @Injectable({
@@ -21,11 +21,15 @@ export class LibrosService {
     return this.http.get<Libro>(`${this.apiUrl}/${id}`);
   }
 
+  getLibroPorSlug(slug: string): Observable<Libro> {
+    return this.http.get<Libro>(`${this.apiUrl}/slug/${encodeURIComponent(slug)}`);
+  }
+
   getEjemplaresDisponibles(libroId: number): Observable<Ejemplar[]> {
     return this.http.get<Ejemplar[]>(`${this.apiUrl}/${libroId}/ejemplares/disponibles`);
   }
 
-  crearLibro(libro: Libro): Observable<Libro> {
+  crearLibro(libro: Libro | LibroRequest): Observable<Libro> {
     return this.http.post<Libro>(this.apiUrl, libro);
   }
 
@@ -38,7 +42,8 @@ export class LibrosService {
   }
 
   buscarLibros(termino: string): Observable<Libro[]> {
-    return this.http.get<Libro[]>(`${this.apiUrl}/buscar?nombreLibro=${termino}`);
+    const params = new HttpParams().set('nombreLibro', termino);
+    return this.http.get<Libro[]>(`${this.apiUrl}/buscar`, { params });
   }
 
   getEditoriales(): Observable<string[]> {

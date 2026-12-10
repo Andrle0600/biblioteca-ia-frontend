@@ -52,6 +52,30 @@ export class EjemplaresService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
+  getEjemplaresPorLibro(libroId: number): Observable<Ejemplar[]> {
+    return this.http.get<Ejemplar[]>(`${this.apiUrl}/libro/${libroId}`);
+  }
+
+  getEstadosDesdeApi(): Observable<EstadoEjemplar[]> {
+    return this.http.get<EstadoEjemplar[]>(`${this.apiUrl}/estados`);
+  }
+
+  getEjemplaresDisponibles(): Observable<Ejemplar[]> {
+    return this.http.get<Ejemplar[]>(`${this.apiUrl}/disponibles`);
+  }
+
+  getEjemplaresDisponiblesPorLibro(libroId: number): Observable<Ejemplar[]> {
+    return this.http.get<Ejemplar[]>(`${this.apiUrl}/disponibles-por-libro/${libroId}`);
+  }
+
+  existeEjemplarDisponiblePorLibro(libroId: number): Observable<boolean> {
+    return this.http.get<boolean>(`${this.apiUrl}/existe-disponible-por-libro/${libroId}`);
+  }
+
+  getUbicacionesDeEjemplares(): Observable<Ubicacion[]> {
+    return this.http.get<Ubicacion[]>(`${this.apiUrl}/ubicaciones`);
+  }
+
   getEstados(): EstadoEjemplar[] {
     return Object.values(EstadoEjemplar);
   }
