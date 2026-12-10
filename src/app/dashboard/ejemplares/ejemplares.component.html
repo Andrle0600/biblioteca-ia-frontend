@@ -12,6 +12,7 @@
                         <th class="text-center">Estado</th>
                         <th class="text-center">Ubicación</th>
                         <th class="text-center" *ngIf="authService.isAdmin()">Acciones</th>
+                        <th class="text-center" *ngIf="authService.isAdmin()">Etiqueta</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -21,17 +22,32 @@
                         <td class="text-center">{{ ejemplar.libro?.titulo }}</td>
                         <td class="text-center">{{ ejemplar.estado }}</td>
                         <td class="text-center">{{ ubicacionLabel(ejemplar.ubicacion) }}</td>
-                        <td class="d-flex justify-content-evenly" *ngIf="authService.isAdmin()">
-                            <button class="btn btn-warning btn-sm" (click)="abrirModalEditar(modalEditar, ejemplar)">
-                                <i class="bi bi-pencil-square"></i> Editar
-                            </button>
-                            <button class="btn btn-danger btn-sm" (click)="confirmarEliminacion(ejemplar.id!)">
-                                <i class="bi bi-trash"></i> Eliminar
+
+                        <!-- Columna Acciones: el d-flex va en un div interno, no en el td -->
+                        <td class="text-center" *ngIf="authService.isAdmin()">
+                            <div class="d-flex justify-content-evenly gap-1">
+                                <button class="btn btn-warning btn-sm"
+                                    (click)="abrirModalEditar(modalEditar, ejemplar)">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </button>
+                                <button class="btn btn-danger btn-sm" (click)="confirmarEliminacion(ejemplar.id!)">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+                            </div>
+                        </td>
+
+                        <!-- Columna Etiqueta: solo text-center en el td -->
+                        <td class="text-center" *ngIf="authService.isAdmin()">
+                            <button class="btn btn-info btn-sm"
+                                [disabled]="estaDescargandoEtiqueta(ejemplar.id)"
+                                (click)="descargarEtiqueta(ejemplar)">
+                                <i class="bi bi-download"></i> Descargar
                             </button>
                         </td>
                     </tr>
                     <tr *ngIf="ejemplares.length === 0">
-                        <td [attr.colspan]="authService.isAdmin() ? 6 : 5" class="text-center">No hay ejemplares registrados</td>
+                        <td [attr.colspan]="authService.isAdmin() ? 7 : 5" class="text-center">No hay ejemplares
+                            registrados</td>
                     </tr>
                 </tbody>
             </table>
@@ -84,9 +100,7 @@
                     <label class="form-label">Ubicación en estantería</label>
                     <!-- Campo oculto para validación de requerido -->
                     <input type="hidden" [(ngModel)]="nuevoEjemplar.ubicacionId" name="ubicacionId" required>
-                    <app-estante-selector
-                        [ubicaciones]="ubicaciones"
-                        [ejemplares]="ejemplares"
+                    <app-estante-selector [ubicaciones]="ubicaciones" [ejemplares]="ejemplares"
                         [selectedId]="nuevoEjemplar.ubicacionId"
                         (selectedIdChange)="nuevoEjemplar.ubicacionId = $event">
                     </app-estante-selector>
@@ -147,11 +161,8 @@
                     <label class="form-label">Ubicación en estantería</label>
                     <!-- Campo oculto para validación de requerido -->
                     <input type="hidden" [(ngModel)]="ejemplarEditando.ubicacionId" name="ubicacionId" required>
-                    <app-estante-selector
-                        [ubicaciones]="ubicaciones"
-                        [ejemplares]="ejemplares"
-                        [selectedId]="ejemplarEditando.ubicacionId"
-                        [ejemplarEditandoId]="ejemplarEditando.id"
+                    <app-estante-selector [ubicaciones]="ubicaciones" [ejemplares]="ejemplares"
+                        [selectedId]="ejemplarEditando.ubicacionId" [ejemplarEditandoId]="ejemplarEditando.id"
                         (selectedIdChange)="ejemplarEditando.ubicacionId = $event">
                     </app-estante-selector>
                 </div>

@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
 import { EjemplaresService } from '@app/services/ejemplares.service';
 import { LibrosService } from '@app/services/libros.service';
 import { AuthService } from '@app/services/auth.service';
+import { EtiquetaPdfService } from '@app/services/etiqueta-pdf.service';
 import { Ejemplar, EstadoEjemplar, Ubicacion } from '@app/models/ejemplar.model';
+import { mapearEjemplarAEtiqueta } from '@app/models/etiqueta-ejemplar.model';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -34,11 +37,13 @@ export class EjemplaresComponent implements OnInit {
   // Estados de carga
   cargando = false;
   guardando = false;
+  descargandoEtiquetas = new Set<number>();
 
   constructor(
     private ejemplaresService: EjemplaresService,
     private librosService: LibrosService,
     private modalService: NgbModal,
+    private etiquetaPdfService: EtiquetaPdfService,
     public authService: AuthService
   ) { }
 
@@ -130,6 +135,65 @@ export class EjemplaresComponent implements OnInit {
         next: () => this.cargarDatos(),
         error: (err) => console.error('Error al eliminar ejemplar', err)
       });
+    }
+  }
+
+  estaDescargandoEtiqueta(id: number | undefined): boolean {
+    return id != null && this.descargandoEtiquetas.has(id);
+  }
+
+  descargarEtiqueta(ejemplar: Ejemplar): void {
+    if (ejemplar.id == null || this.descargandoEtiquetas.has(ejemplar.id)) {
+      return;
+    }
+
+    const tituloLibro = ejemplar.libro?.titulo ?? '';
+    const mensajeConfirmacion = `¿Desea descargar la etiqueta para el ejemplar ${ejemplar.codigoEjemplar} del libro "${tituloLibro}"?`;
+    if (!window.confirm(mensajeConfirmacion)) {
+      return;
+    }
+
+    const id = ejemplar.id;
+    this.descargandoEtiquetas.add(id);
+
+    this.ejemplaresService
+      .getEjemplar(id)
+      .pipe(finalize(() => this.descargandoEtiquetas.delete(id)))
+      .subscribe({
+        next: (ejemplarCompleto) => {
+          try {
+            const etiqueta = mapearEjemplarAEtiqueta(ejemplarCompleto);
+            const pdfBlob = this.etiquetaPdfService.generarPdf(etiqueta);
+            this.descargarArchivoPdf(pdfBlob, `etiqueta-${etiqueta.codigoEjemplar.trim()}.pdf`);
+          } catch (error: unknown) {
+            const mensaje =
+              error instanceof Error
+                ? error.message
+                : 'No se pudo generar la etiqueta del ejemplar.';
+            window.alert(mensaje);
+          }
+        },
+        error: () => {
+          window.alert('No se pudo obtener el ejemplar para generar la etiqueta.');
+        }
+      });
+  }
+
+  private descargarArchivoPdf(blob: Blob, nombreArchivo: string): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    try {
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombreArchivo;
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+    } finally {
+      URL.revokeObjectURL(url);
     }
   }
 
