@@ -25,6 +25,7 @@ export class DashboardComponent implements OnInit {
   ejemplares: Ejemplar[] = [];
   reservasPendientes: Reserva[] = [];
   reservasAtrasadas: Reserva[] = [];
+  cargandoAtrasadas = true;
   prestamosActivos: Reserva[] = [];
 
   constructor(
@@ -126,9 +127,17 @@ export class DashboardComponent implements OnInit {
   }
 
   cargarReservasAtrasadas(): void {
+    this.cargandoAtrasadas = true;
     this.reservasService.getReservasAtrasadas().subscribe({
-      next: (data) => this.reservasAtrasadas = data,
-      error: (err) => console.error('Error al cargar reservas atrasadas', err)
+      next: (data) => {
+        this.reservasAtrasadas = data;
+        this.cargandoAtrasadas = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar reservas atrasadas', err);
+        this.reservasAtrasadas = [];
+        this.cargandoAtrasadas = false;
+      }
     });
   }
 

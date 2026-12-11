@@ -102,4 +102,10 @@ describe('DashboardComponent', () => {
     // Fila 3: CON_RETRASO -> fechaEntrega (21/11/2026) + 7 días = 28/11/2026
     expect(filas[2].querySelectorAll('td')[5].textContent.trim()).toBe('28/11/2026');
   });
+
+  it('debe mostrar 0 en Devoluciones Atrasadas cuando no existen atrasadas', () => {
+    const tarjetaAtrasadas = fixture.nativeElement.querySelector('.bg-danger');
+    expect(tarjetaAtrasadas.querySelector('.spinner-border')).toBeNull();
+    expect(tarjetaAtrasadas.querySelector('.card-text').textContent.trim()).toBe('0');
+  });
 });

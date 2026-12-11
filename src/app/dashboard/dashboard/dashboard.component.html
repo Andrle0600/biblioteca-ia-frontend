@@ -53,10 +53,10 @@
             <div class="card text-white bg-danger mb-4 d-flex justify-content-center align-items-center">
                 <div class="card-body w-75">
                     <h5 class="card-title text-center">Devoluciones Atrasadas</h5>
-                    <p class="card-text fs-2 text-center" *ngIf="reservasAtrasadas.length; else cargando">
+                    <p class="card-text fs-2 text-center" *ngIf="!cargandoAtrasadas; else cargandoAtrasadasTpl">
                         {{reservasAtrasadas.length}}
                     </p>
-                    <ng-template #cargando>
+                    <ng-template #cargandoAtrasadasTpl>
                         <div class="d-flex justify-content-center">
                             <div class="spinner-border spinner-border-sm" role="status"></div>
                         </div>
