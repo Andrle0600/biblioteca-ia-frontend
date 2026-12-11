@@ -1,19 +1,21 @@
+
 name: Deploy Angular to AWS S3
 
 on:
   push:
     branches:
-      - main # Cambia a 'master' si tu rama principal se llama así
+      - main
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout codigo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
 
@@ -21,7 +23,18 @@ jobs:
         run: |
           npm install
           npx ng build --configuration production
-          cp dist/biblioteca-ia-frontend/browser/index.csr.html dist/biblioteca-ia-frontend/browser/index.html
+
+      - name: Verificar archivos de compilacion
+        run: |
+          echo "Contenido de dist:"
+          ls -R dist/biblioteca-ia-frontend/
+
+          if [ ! -f dist/biblioteca-ia-frontend/browser/index.html ]; then
+            echo "ERROR: No se encontro browser/index.html"
+            exit 1
+          fi
+
+          echo "Compilacion verificada correctamente."
 
       - name: Configurar credenciales de AWS
         uses: aws-actions/configure-aws-credentials@v4
@@ -31,4 +44,5 @@ jobs:
           aws-region: us-east-2
 
       - name: Desplegar a S3
-        run: aws s3 sync dist/biblioteca-ia-frontend/browser/ s3://proyecto-ate-frontend-2026-010429757104-us-east-2-an --delete
+        run: |
+          aws s3 sync dist/biblioteca-ia-frontend/browser/ s3://proyecto-ate-frontend-2026-010429757104-us-east-2-an --delete
