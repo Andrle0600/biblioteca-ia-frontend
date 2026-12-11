@@ -67,9 +67,9 @@
     </div>
 </div>
 <div class="container-fluid mt-1 mb-1">
-    <h2>Reservas Recientes</h2>
+    <h2>Préstamos Activos</h2>
     <div class="table-responsive">
-        <table class="table table-striped table-sm">
+        <table class="table table-striped table-sm align-middle">
             <thead>
                     <tr>
                         <th class="text-center">#</th>
@@ -83,19 +83,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let reserva of reservasRecientes; let i=index">
+                    <tr *ngFor="let reserva of prestamosActivos; let i=index">
                         <td class="text-center">{{i+1}}</td>
                         <td class="text-center">{{reserva.user.nombres}} {{reserva.user.apellidos}}</td>
                         <td class="text-center">{{reserva.ejemplar.libro?.titulo}}</td>
                         <td class="text-center">{{reserva.ejemplar.codigoEjemplar}}</td>
                         <td class="text-center">{{reserva.fechaReserva|date:"dd/MM/yyyy"}}</td>
-                        <td class="text-center">{{reserva.fechaEstimadaDevolucion|date:"dd/MM/yyyy"}}</td>
+                        <td class="text-center">{{fechaEstimadaDevolucion(reserva)|date:"dd/MM/yyyy"}}</td>
                         <td class="text-center">
-                            <span [ngClass]="reserva.fechaRealDevolucion==null?'text-danger':'text-dark'">
-                                {{reserva.fechaRealDevolucion==null?'No devuelto':reserva.fechaRealDevolucion|date:"dd/MM/yyyy"}}
+                            <span [ngClass]="fechaRealDevolucion(reserva)==null?'text-danger':'text-dark'">
+                                {{fechaRealDevolucion(reserva)==null?'No devuelto':(fechaRealDevolucion(reserva)|date:"dd/MM/yyyy")}}
                             </span>
                         </td>
-                        <td class="text-center">{{reserva.estado}}</td>
+                        <td class="text-center align-middle">
+                            <span class="badge rounded-pill border px-3 py-1 shadow-sm estado-badge"
+                                [ngClass]="claseEstadoReserva(reserva.estado)">
+                                {{textoEstadoReserva(reserva.estado)}}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="prestamosActivos.length === 0">
+                        <td colspan="8" class="text-center text-muted">No hay préstamos activos</td>
                     </tr>
                 </tbody>
         </table>
