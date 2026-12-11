@@ -1,18 +1,22 @@
-import { Component, OnInit, LOCALE_ID } from '@angular/core';
-import { ActivatedRoute, RouterModule, NavigationExtras } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, LOCALE_ID } from '@angular/core';
+import { ActivatedRoute, RouterModule, Router } from '@angular/router';
+import { CommonModule, registerLocaleData } from '@angular/common';
 import { LibrosService } from '@app/services/libros.service';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '@app/services/auth.service';
 import localeEs from '@angular/common/locales/es';
-import { registerLocaleData } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Ejemplar } from '@app/models/ejemplar.model';
+import { CrearReservaParams, EstadoReserva, Reserva } from '@app/models/reserva.model';
+import { ReservaDeUsuario, Usuario } from '@app/models/usuario.model';
 import { ReservasService } from '@app/services/reservas.service';
-import { Router } from '@angular/router';
-import { filter, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
 registerLocaleData(localeEs);
+
+const ESTADOS_RESERVA_ACTIVA: ReadonlySet<EstadoReserva> = new Set([
+  EstadoReserva.PENDIENTE,
+  EstadoReserva.ENTREGADO,
+  EstadoReserva.CON_RETRASO
+]);
 
 @Component({
   selector: 'app-prestamo',
@@ -21,9 +25,9 @@ registerLocaleData(localeEs);
   styleUrl: './prestamo.component.scss',
   providers: [{ provide: LOCALE_ID, useValue: 'es' }]
 })
-export class PrestamoComponent implements OnInit {
+export class PrestamoComponent implements OnInit, OnDestroy {
   libro: any = null;
-  usuario: any = null;
+  usuario: Usuario | null = null;
   ejemplar: Ejemplar | null = null;
   fechaRecojo: string = '';
   minDate: string;
@@ -72,7 +76,9 @@ export class PrestamoComponent implements OnInit {
         next: (user) => {
           if (user) {
             this.usuario = user;
-            this.tieneReservaActiva = user.reservas?.some((r: any) => r.fechaRealDevolucion === null) ?? false;
+            this.tieneReservaActiva = user.reservas?.some(
+              (r: ReservaDeUsuario) => ESTADOS_RESERVA_ACTIVA.has(r.estado)
+            ) ?? false;
           }
         },
         error: (err) => {
@@ -82,19 +88,24 @@ export class PrestamoComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
+  }
+
   enviarReserva(): void {
-    if (!this.validarFormulario() || !this.ejemplar?.id) return;
+    if (!this.validarFormulario() || !this.ejemplar?.id || !this.usuario?.id) return;
 
     this.isLoading = true;
+    this.errorMessage = null;
 
-    const reservaData = {
+    const reservaData: CrearReservaParams = {
       usuarioId: this.usuario.id,
       ejemplarId: this.ejemplar.id,
       fechaRecojo: this.fechaRecojo
     };
 
     this.reservaService.crearReserva(reservaData).subscribe({
-      next: (reserva) => {
+      next: (reserva: Reserva) => {
         this.reservaSuccess = true;
         this.isLoading = false;
 
@@ -102,7 +113,7 @@ export class PrestamoComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error creando reserva:', err);
-        this.errorMessage = 'Error al crear la reserva';
+        this.errorMessage = err?.error?.message || 'Error al crear la reserva';
         this.isLoading = false;
       }
     });
@@ -133,8 +144,8 @@ export class PrestamoComponent implements OnInit {
       return false;
     }
 
-    const fechaMin = new Date(this.minDate);
-    const fechaMax = new Date(this.maxDate);
+    const fechaMin = new Date(this.minDate + 'T00:00:00');
+    const fechaMax = new Date(this.maxDate + 'T00:00:00');
 
     if (fechaSeleccionada < fechaMin || fechaSeleccionada > fechaMax) {
       alert('La fecha debe estar dentro del rango permitido');

@@ -1,5 +1,5 @@
 .reporte-card {
-    border-radius: 1rem !important; // rounded-4 matches bootstrap 5.3's .rounded-4 (1rem)
+    border-radius: 1rem !important;
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
     overflow: hidden;
     background: #fff;
@@ -30,21 +30,9 @@
     display: inline-block;
 }
 
-.info-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    
-    i {
-        font-size: 1rem;
-        flex-shrink: 0;
-    }
-}
-
-// Replicamos la transición de los botones
 .btn-primary {
     transition: all 0.2s ease;
+
     &:hover:not(:disabled) {
         transform: translateY(-1px);
         box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);

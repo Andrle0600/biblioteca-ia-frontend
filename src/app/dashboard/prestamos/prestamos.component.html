@@ -1,0 +1,120 @@
+<div class="container-fluid">
+    <div class="row mt-4">
+        <!-- Vista Reservas -->
+        <ng-container *ngIf="vista === 'reservas'">
+            <h2>Lista de Reservas</h2>
+
+            <!-- Formulario de Búsqueda -->
+            <div class="mb-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" [(ngModel)]="codigoReserva"
+                        (keyup.enter)="filtrarReservas()"
+                        placeholder="Ingrese el código del ejemplar">
+                    <button class="btn btn-outline-secondary" type="button" (click)="filtrarReservas()">Buscar</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Usuario</th>
+                            <th class="text-center">DNI</th>
+                            <th class="text-center">Libro</th>
+                            <th class="text-center">Código de ejemplar</th>
+                            <th class="text-center">Fecha Reserva</th>
+                            <th class="text-center">Fecha Entrega</th>
+                            <th class="text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let reserva of reservas; let i = index">
+                            <td class="text-center">{{ i + 1 }}</td>
+                            <td class="text-center">{{ reserva.user.nombres }} {{ reserva.user.apellidos }}</td>
+                            <td class="text-center">{{ reserva.user.dni }}</td>
+                            <td class="text-center">{{ reserva.ejemplar.libro?.titulo }}</td>
+                            <td class="text-center">{{ reserva.ejemplar.codigoEjemplar }}</td>
+                            <td class="text-center">{{ reserva.fechaReserva | date:"dd/MM/yyyy" }}</td>
+                            <td class="text-center">
+                                {{ reserva.fechaEntrega ? (reserva.fechaEntrega | date:"dd/MM/yyyy") : '—' }}
+                            </td>
+                            <td class="text-center align-middle">
+                                <span class="badge rounded-pill border px-3 py-1 shadow-sm estado-badge"
+                                    [ngClass]="claseEstadoReserva(reserva.estado)">
+                                    {{ textoEstadoReserva(reserva.estado) }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="reservas.length === 0">
+                            <td colspan="8" class="text-center text-muted">No se encontraron reservas</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-container>
+
+        <!-- Vista Devoluciones -->
+        <ng-container *ngIf="vista === 'devoluciones'">
+            <h2>Lista de Devoluciones</h2>
+
+            <!-- Formulario de Búsqueda -->
+            <div class="mb-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" [(ngModel)]="codigoDevolucion"
+                        (keyup.enter)="filtrarDevoluciones()"
+                        placeholder="Ingrese el código del ejemplar">
+                    <button class="btn btn-outline-secondary" type="button" (click)="filtrarDevoluciones()">Buscar</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Usuario</th>
+                            <th class="text-center">Libro</th>
+                            <th class="text-center">Código de ejemplar</th>
+                            <th class="text-center">Fecha de Entrega</th>
+                            <th class="text-center">Fecha de Devolución</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Daño</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let devolucion of devoluciones; let i = index">
+                            <td class="text-center">{{ i + 1 }}</td>
+                            <td class="text-center">{{ devolucion.reserva.user.nombres }} {{ devolucion.reserva.user.apellidos }}</td>
+                            <td class="text-center">{{ devolucion.reserva.ejemplar.libro?.titulo }}</td>
+                            <td class="text-center">{{ devolucion.reserva.ejemplar.codigoEjemplar }}</td>
+                            <td class="text-center">
+                                {{ devolucion.reserva.fechaEntrega ? (devolucion.reserva.fechaEntrega | date:"dd/MM/yyyy") : '—' }}
+                            </td>
+                            <td class="text-center">
+                                {{ devolucion.fechaDevolucion ? (devolucion.fechaDevolucion | date:"dd/MM/yyyy") : 'Pendiente' }}
+                            </td>
+                            <td class="text-center align-middle">
+                                <span class="badge rounded-pill border px-3 py-1 shadow-sm estado-badge"
+                                    [ngClass]="claseEstadoDevolucion(devolucion.conforme)">
+                                    {{ textoEstadoDevolucion(devolucion.conforme) }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <ng-container *ngIf="devolucion.danio; else sinDanio">
+                                    <span [ngClass]="devolucion.danio.grave ? 'text-danger fw-semibold' : 'text-dark'">
+                                        {{ devolucion.danio.grave ? 'Grave: ' : '' }}{{ devolucion.danio.descripcion }}
+                                    </span>
+                                </ng-container>
+                                <ng-template #sinDanio>—</ng-template>
+                            </td>
+                        </tr>
+                        <tr *ngIf="devoluciones.length === 0">
+                            <td colspan="8" class="text-center text-muted">No se encontraron devoluciones</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-container>
+    </div>
+</div>

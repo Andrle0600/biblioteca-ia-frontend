@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams, HttpResponse } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
 import { ArchivoReporte, FiltroFechasReporte } from '@app/models/reporte.model';
@@ -40,6 +40,54 @@ export class ReportesService {
     enlace.click();
     document.body.removeChild(enlace);
     window.URL.revokeObjectURL(url);
+  }
+
+  async extraerMensajeError(error: unknown, mensajePorDefecto: string): Promise<string> {
+    if (error instanceof HttpErrorResponse) {
+      if (error.error instanceof Blob) {
+        try {
+          const texto = (await error.error.text()).trim();
+          if (texto) {
+            try {
+              const json = JSON.parse(texto) as { mensaje?: string; message?: string };
+              if (json.mensaje) {
+                return json.mensaje;
+              }
+              if (json.message) {
+                return json.message;
+              }
+            } catch {
+              return texto;
+            }
+          }
+        } catch {
+          // Si no se puede leer el Blob, se usa el fallback por estado HTTP
+        }
+      } else if (typeof error.error === 'object' && error.error !== null) {
+        const body = error.error as { mensaje?: string; message?: string };
+        if (body.mensaje) {
+          return body.mensaje;
+        }
+        if (body.message) {
+          return body.message;
+        }
+      } else if (typeof error.error === 'string' && error.error.trim()) {
+        return error.error.trim();
+      }
+
+      if (error.status === 401 || error.status === 403) {
+        return 'No cuenta con permisos de administrador para descargar este reporte.';
+      }
+      if (error.status === 0) {
+        return 'No se pudo conectar con el servidor para generar el reporte.';
+      }
+    }
+
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+
+    return mensajePorDefecto;
   }
 
   private descargarDesdeEndpoint(

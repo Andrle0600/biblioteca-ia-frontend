@@ -1,1 +1,9 @@
 /* Dashboard Navbar Styles */
+.nav-link.dropdown-toggle, .dropdown-item { cursor: pointer; }
+
+drop-nav {
+    color: #000;
+    text-decoration: none;
+    display: block;
+    padding: 0.25rem 1.5rem;
+}

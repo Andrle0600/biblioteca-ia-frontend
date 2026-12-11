@@ -2,8 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { ReservasService } from '@app/services/reservas.service';
 import { AuthService } from '@app/services/auth.service';
 import { CommonModule } from '@angular/common';
-import { Reserva } from '@app/models/reserva.model';
-import { FormsModule, NgForm } from '@angular/forms';
+import { EstadoReserva, Reserva } from '@app/models/reserva.model';
+import { FormsModule } from '@angular/forms';
+
+const DIAS_DEVOLUCION_ESTIMADA = 7;
 
 @Component({
   selector: 'app-reservas',
@@ -13,52 +15,58 @@ import { FormsModule, NgForm } from '@angular/forms';
 })
 export class ReservasComponent implements OnInit {
   reservas: Reserva[] = [];
-  codigo: string = '';
+  dni: string = '';
+  entregandoId: number | null = null;
+
   constructor(private reservasService: ReservasService, public authService: AuthService) { }
 
   ngOnInit(): void {
     this.cargarReservas();
   }
 
+  /** Carga solo reservas aún no entregadas (estado PENDIENTE). */
   cargarReservas(): void {
-    this.reservasService.getReservasPendientes().subscribe({
-      next: (data) => this.reservas = data,
-      error: (err) => console.error('Error al cargar las reservas', err)
+    const dni = this.dni.trim();
+    this.reservasService.getReservasPendientes(dni || undefined).subscribe({
+      next: (data) => {
+        this.reservas = data.filter(r =>
+          r.estado === EstadoReserva.PENDIENTE &&
+          (!dni || (r.user?.dni ?? '').includes(dni))
+        );
+      },
+      error: (err) => {
+        console.error('Error al cargar las reservas', err);
+        this.reservas = [];
+      }
     });
   }
 
   buscarReserva(): void {
-    if (this.codigo.trim()) {
-      this.reservasService.getReservaPendientePorCodigo(this.codigo).subscribe({
-        next: (data) => this.reservas = [data],
-        error: (err) => {
-          console.error('Error al buscar reserva', err);
-          this.reservas = [];
-        }
-      });
-    } else {
-      this.cargarReservas();
-    }
+    this.cargarReservas();
   }
 
-  registrarDevolucion(reserva: Reserva): void {
-    const confirmacion = confirm(`¿Deseas registrar la devolución del ejemplar de ${reserva.ejemplar.libro?.titulo} con código ${reserva.ejemplar.codigoEjemplar}?`);
-    if (confirmacion) {
-      const reservaActualizada: Reserva = {
-        ...reserva,
-        fechaRealDevolucion: new Date().toISOString()
-      };
-
-      this.reservasService.actualizarReserva(reservaActualizada).subscribe({
-        next: () => {
-          alert('Devolución registrada exitosamente');
-          this.cargarReservas();
-        },
-        error: (err) => {
-          console.error('Error al registrar la devolución', err);
-        }
-      });
-    }
+  fechaEstimadaDevolucion(reserva: Reserva): Date | null {
+    if (!reserva.fechaReserva) return null;
+    const fecha = new Date(reserva.fechaReserva);
+    fecha.setDate(fecha.getDate() + DIAS_DEVOLUCION_ESTIMADA);
+    return fecha;
   }
 
+  entregarReserva(reserva: Reserva): void {
+    const nombreCompleto = `${reserva.user?.nombres ?? ''} ${reserva.user?.apellidos ?? ''}`.trim();
+    if (!confirm(`¿Entregar ejemplar físico a ${nombreCompleto}?`)) return;
+
+    this.entregandoId = reserva.id;
+    this.reservasService.entregarReserva(reserva.id).subscribe({
+      next: () => {
+        this.entregandoId = null;
+        this.cargarReservas();
+      },
+      error: (err) => {
+        this.entregandoId = null;
+        console.error('Error al entregar la reserva', err);
+        alert(err?.error?.message || 'No se pudo entregar la reserva');
+      }
+    });
+  }
 }

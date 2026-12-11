@@ -1,0 +1,229 @@
+<div class="container mt-5 mb-5">
+    <div class="row mb-4 text-center">
+        <div class="col">
+            <h2 class="fw-bold text-primary custom-titulo pb-2">Centro de Reportes</h2>
+            <p class="text-muted fs-5 mt-2">Genera y descarga los reportes oficiales en formato Excel (.xlsx) directamente desde el servidor.</p>
+        </div>
+    </div>
+
+    <!-- Mensajes de Feedback -->
+    <div class="row mb-4 justify-content-center" *ngIf="successMessage || errorMessage">
+        <div class="col-lg-10">
+            <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0 d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5 text-success"></i>
+                <div>{{ successMessage }}</div>
+                <button type="button" class="btn-close" (click)="limpiarMensajes()" aria-label="Cerrar"></button>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0 d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5 text-danger"></i>
+                <div>{{ errorMessage }}</div>
+                <button type="button" class="btn-close" (click)="limpiarMensajes()" aria-label="Cerrar"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- 1. RF05: Catálogo de libros -->
+            <div class="card reporte-card mb-4 shadow-sm border-0 rounded-4">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-flex align-items-center justify-content-center icon-container rounded-start-4">
+                        <i class="bi bi-book-half text-success fs-1"></i>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card-body">
+                            <span class="badge bg-success bg-opacity-10 text-success fw-semibold mb-2 py-1 px-3 rounded-pill" style="font-size: 0.8rem;">
+                                Excel (.xlsx)
+                            </span>
+                            <h5 class="card-title fw-bold text-dark mt-1">Catálogo de Libros</h5>
+                            <p class="card-text text-muted small mb-0">
+                                Listado completo de los títulos registrados en la biblioteca con título, autor, ISBN, género, editorial, fecha de publicación y cantidad total de ejemplares asociados (incluyendo títulos sin copias físicas).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 p-4 d-grid text-center">
+                        <button type="button"
+                                class="btn btn-primary rounded-pill py-2 fw-semibold w-100"
+                                [disabled]="loadingCatalogo"
+                                (click)="descargarCatalogoLibros()">
+                            <span *ngIf="loadingCatalogo" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <i *ngIf="!loadingCatalogo" class="bi bi-download me-2"></i>
+                            {{ loadingCatalogo ? 'Generando...' : 'Descargar' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. RF13: Ejemplares -->
+            <div class="card reporte-card mb-4 shadow-sm border-0 rounded-4">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-flex align-items-center justify-content-center icon-container rounded-start-4">
+                        <i class="bi bi-upc-scan text-success fs-1"></i>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card-body">
+                            <span class="badge bg-success bg-opacity-10 text-success fw-semibold mb-2 py-1 px-3 rounded-pill" style="font-size: 0.8rem;">
+                                Excel (.xlsx)
+                            </span>
+                            <h5 class="card-title fw-bold text-dark mt-1">Ejemplares</h5>
+                            <p class="card-text text-muted small mb-0">
+                                Inventario detallado de cada copia física: código del ejemplar, título del libro, estado actual, ubicación (estante y posición), veces prestado y total de daños registrados en devoluciones.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 p-4 d-grid text-center">
+                        <button type="button"
+                                class="btn btn-primary rounded-pill py-2 fw-semibold w-100"
+                                [disabled]="loadingEjemplares"
+                                (click)="descargarEjemplares()">
+                            <span *ngIf="loadingEjemplares" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <i *ngIf="!loadingEjemplares" class="bi bi-download me-2"></i>
+                            {{ loadingEjemplares ? 'Generando...' : 'Descargar' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. RF20: Préstamos (Filtro de fechas opcional) -->
+            <div class="card reporte-card mb-4 shadow-sm border-0 rounded-4">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-flex align-items-center justify-content-center icon-container rounded-start-4">
+                        <i class="bi bi-file-earmark-spreadsheet-fill text-primary fs-1"></i>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card-body">
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-2 py-1 px-3 rounded-pill" style="font-size: 0.8rem;">
+                                Excel (.xlsx)
+                            </span>
+                            <h5 class="card-title fw-bold text-dark mt-1">Préstamos</h5>
+                            <p class="card-text text-muted small mb-3">
+                                Historial de préstamos y reservas procesadas (entregados, devueltos, con retraso y cancelados) con lector, título, estado, fechas de reserva, entrega, devolución y días en poder del lector.
+                            </p>
+
+                            <form [formGroup]="filtroPrestamosForm" class="row g-3 p-3 bg-light rounded-3 border border-opacity-10">
+                                <div class="col-12 d-flex justify-content-between align-items-center">
+                                    <span class="text-secondary small fw-semibold">
+                                        <i class="bi bi-funnel me-1"></i> Filtro opcional por fecha de reserva
+                                    </span>
+                                    <button *ngIf="tieneFiltro(filtroPrestamosForm)"
+                                            type="button"
+                                            class="btn btn-link btn-sm text-decoration-none p-0"
+                                            (click)="limpiarFiltroPrestamos()">
+                                        Limpiar fechas
+                                    </button>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="prestamosDesde" class="form-label fw-semibold text-secondary small">
+                                        <i class="bi bi-calendar-event me-1"></i> Desde
+                                    </label>
+                                    <input type="date" id="prestamosDesde" formControlName="desde"
+                                           class="form-control rounded-pill border-0 shadow-sm"
+                                           [class.is-invalid]="filtroPrestamosForm.errors?.['rangoInvalido']">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="prestamosHasta" class="form-label fw-semibold text-secondary small">
+                                        <i class="bi bi-calendar-event me-1"></i> Hasta
+                                    </label>
+                                    <input type="date" id="prestamosHasta" formControlName="hasta"
+                                           class="form-control rounded-pill border-0 shadow-sm"
+                                           [class.is-invalid]="filtroPrestamosForm.errors?.['rangoInvalido']">
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <div class="text-danger small" *ngIf="filtroPrestamosForm.errors?.['rangoInvalido']; else ayudaPrestamos">
+                                        La fecha "Desde" no puede ser posterior a la fecha "Hasta".
+                                    </div>
+                                    <ng-template #ayudaPrestamos>
+                                        <div class="text-muted small">
+                                            Opcional: deje ambos campos vacíos para exportar todos los préstamos. Ambos límites son inclusivos.
+                                        </div>
+                                    </ng-template>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-3 p-4 d-grid text-center">
+                        <button type="button"
+                                class="btn btn-primary rounded-pill py-2 fw-semibold w-100"
+                                [disabled]="loadingPrestamos || filtroPrestamosForm.invalid"
+                                (click)="descargarPrestamos()">
+                            <span *ngIf="loadingPrestamos" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <i *ngIf="!loadingPrestamos" class="bi bi-download me-2"></i>
+                            {{ loadingPrestamos ? 'Generando...' : 'Descargar' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. RF25: Devoluciones (Filtro de fechas opcional) -->
+            <div class="card reporte-card mb-4 shadow-sm border-0 rounded-4">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-2 d-none d-md-flex align-items-center justify-content-center icon-container rounded-start-4">
+                        <i class="bi bi-arrow-return-left text-primary fs-1"></i>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card-body">
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold mb-2 py-1 px-3 rounded-pill" style="font-size: 0.8rem;">
+                                Excel (.xlsx)
+                            </span>
+                            <h5 class="card-title fw-bold text-dark mt-1">Devoluciones</h5>
+                            <p class="card-text text-muted small mb-3">
+                                Registro de devoluciones realizadas con datos de contacto del lector, título, código y estado actual del ejemplar, fechas de entrega y devolución, conformidad de inspección, gravedad del daño y estado de sanción.
+                            </p>
+
+                            <form [formGroup]="filtroDevolucionesForm" class="row g-3 p-3 bg-light rounded-3 border border-opacity-10">
+                                <div class="col-12 d-flex justify-content-between align-items-center">
+                                    <span class="text-secondary small fw-semibold">
+                                        <i class="bi bi-funnel me-1"></i> Filtro opcional por fecha de devolución
+                                    </span>
+                                    <button *ngIf="tieneFiltro(filtroDevolucionesForm)"
+                                            type="button"
+                                            class="btn btn-link btn-sm text-decoration-none p-0"
+                                            (click)="limpiarFiltroDevoluciones()">
+                                        Limpiar fechas
+                                    </button>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="devolucionesDesde" class="form-label fw-semibold text-secondary small">
+                                        <i class="bi bi-calendar-event me-1"></i> Desde
+                                    </label>
+                                    <input type="date" id="devolucionesDesde" formControlName="desde"
+                                           class="form-control rounded-pill border-0 shadow-sm"
+                                           [class.is-invalid]="filtroDevolucionesForm.errors?.['rangoInvalido']">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="devolucionesHasta" class="form-label fw-semibold text-secondary small">
+                                        <i class="bi bi-calendar-event me-1"></i> Hasta
+                                    </label>
+                                    <input type="date" id="devolucionesHasta" formControlName="hasta"
+                                           class="form-control rounded-pill border-0 shadow-sm"
+                                           [class.is-invalid]="filtroDevolucionesForm.errors?.['rangoInvalido']">
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <div class="text-danger small" *ngIf="filtroDevolucionesForm.errors?.['rangoInvalido']; else ayudaDevoluciones">
+                                        La fecha "Desde" no puede ser posterior a la fecha "Hasta".
+                                    </div>
+                                    <ng-template #ayudaDevoluciones>
+                                        <div class="text-muted small">
+                                            Opcional: deje ambos campos vacíos para exportar todas las devoluciones. Ambos límites son inclusivos.
+                                        </div>
+                                    </ng-template>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-3 p-4 d-grid text-center">
+                        <button type="button"
+                                class="btn btn-primary rounded-pill py-2 fw-semibold w-100"
+                                [disabled]="loadingDevoluciones || filtroDevolucionesForm.invalid"
+                                (click)="descargarDevoluciones()">
+                            <span *ngIf="loadingDevoluciones" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <i *ngIf="!loadingDevoluciones" class="bi bi-download me-2"></i>
+                            {{ loadingDevoluciones ? 'Generando...' : 'Descargar' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

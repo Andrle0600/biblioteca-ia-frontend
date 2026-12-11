@@ -43,11 +43,11 @@
           ejemplar?.ubicacion?.posicion) : 'Sin ubicación' }}</span></p>
 
       <p class="d-flex align-items-center">
-        <span>Día de Entrega:</span>
+        <span>Día de recojo:</span>
         <input type="date" class="form-control form-control-sm ms-2" [(ngModel)]="fechaRecojo" [min]="minDate"
           [max]="maxDate" name="fechaRecojo" required [disabled]="reservaSuccess" (change)="validarFechaDomingo()">
       </p>
-      <small class="text-muted">Seleccione su fecha de entrega entre mañana y el {{ maxDate | date:"d 'de' MMMM"}}</small>
+      <small class="text-muted">Seleccione su fecha de reserva entre mañana y el {{ maxDate | date:"d 'de' MMMM"}}</small>
       <div *ngIf="errorFecha" class="alert alert-danger mt-3 no-imprimir">
         <i class="bi bi-exclamation-triangle-fill"></i> {{ errorFecha }}
       </div>
@@ -62,9 +62,6 @@
     </div>
 
     <!-- Alerta de reserva activa limit -->
-    <div *ngIf="tieneReservaActiva" class="alert alert-danger mt-3 mb-3 no-imprimir">
-      <i class="bi bi-exclamation-octagon-fill"></i> <strong>Límite de reserva excedido:</strong> Ya tiene un préstamo activo o reserva pendiente (no devuelto). Debe devolver su ejemplar actual o cancelar su reserva pendiente antes de realizar una nueva reserva.
-    </div>
 
     <!-- Botones de acción -->
     <div class="d-flex gap-2 no-imprimir">

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth-guard';
 import { StaffGuard } from './guards/staff-guard';
 import { AdminGuard } from './guards/admin-guard';
+import { BibliotecarioGuard } from './guards/bibliotecario-guard';
 
 export const routes: Routes = [
   {
@@ -14,9 +15,11 @@ export const routes: Routes = [
       { path: 'libros', loadComponent: () => import('./dashboard/libros/libros.component').then(m => m.LibrosComponent) },
       { path: 'ejemplares', loadComponent: () => import('./dashboard/ejemplares/ejemplares.component').then(m => m.EjemplaresComponent) },
       { path: 'usuarios', loadComponent: () => import('./dashboard/usuarios/usuarios.component').then(m => m.UsuariosComponent) },
-      { path: 'reservas', loadComponent: () => import('./dashboard/reservas/reservas.component').then(m => m.ReservasComponent) },
+      { path: 'reservas', canActivate: [BibliotecarioGuard], loadComponent: () => import('./dashboard/reservas/reservas.component').then(m => m.ReservasComponent) },
+      { path: 'devoluciones', canActivate: [BibliotecarioGuard], loadComponent: () => import('./dashboard/devoluciones/devoluciones.component').then(m => m.DevolucionesComponent) },
+      { path: 'prestamos', canActivate: [AdminGuard], loadComponent: () => import('./dashboard/prestamos/prestamos.component').then(m => m.PrestamosComponent) },
       { path: 'atrasadas', loadComponent: () => import('./dashboard/atrasadas/atrasadas.component').then(m => m.AtrasadasComponent) },
-      { path: 'historial', canActivate: [AdminGuard], loadComponent: () => import('./dashboard/historial/historial.component').then(m => m.HistorialComponent) },
+      { path: 'reporte', canActivate: [AdminGuard], loadComponent: () => import('./dashboard/reporte/reporte.component').then(m => m.ReporteComponent) },
     ],
   },
   {

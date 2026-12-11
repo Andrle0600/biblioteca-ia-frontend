@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpHeaders, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { API_BASE_URL } from './api-config';
 import { ReportesService } from './reportes.service';
@@ -56,5 +56,21 @@ describe('ReportesService', () => {
         !req.params.has('hasta')
     );
     reqDev.flush(new Blob(['xlsx']));
+  });
+
+  it('debe extraer el mensaje de ApiErrorResponse cuando el error HTTP viene como Blob', async () => {
+    const errorBlob = new Blob([JSON.stringify({ mensaje: 'Rango de fechas inválido' })], {
+      type: 'application/json'
+    });
+    const httpError = new HttpErrorResponse({ error: errorBlob, status: 400 });
+
+    const mensaje = await service.extraerMensajeError(httpError, 'Error genérico');
+    expect(mensaje).toBe('Rango de fechas inválido');
+
+    const sinPermisos = await service.extraerMensajeError(
+      new HttpErrorResponse({ status: 403 }),
+      'Error genérico'
+    );
+    expect(sinPermisos).toContain('permisos de administrador');
   });
 });
